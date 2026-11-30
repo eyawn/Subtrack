@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* Dark mode is class-based (<html class="dark">) so the user's choice can override the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Colours for SVG charts, which can't use Tailwind classes directly. */
+:root {
+  color-scheme: light;
+  --focus-ring: #4f46e5; /* indigo-600 */
+  --chart-bar: #4f46e5;
+  --chart-axis: #64748b; /* slate-500 */
+  --chart-grid: #e2e8f0; /* slate-200 */
+}
+
+.dark {
+  color-scheme: dark;
+  --focus-ring: #a5b4fc; /* indigo-300 */
+  --chart-bar: #818cf8; /* indigo-400 */
+  --chart-axis: #94a3b8; /* slate-400 */
+  --chart-grid: #334155; /* slate-700 */
+}
+
+@layer base {
+  /* One consistent, clearly visible focus indicator for keyboard users. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  summary {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
