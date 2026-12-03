@@ -1,4 +1,5 @@
-import { ListPlus } from "lucide-react";
+import { ListPlus, Pencil } from "lucide-react";
+import { ghostButton } from "@/components/ui/button-styles";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatISODate, type ISODate } from "@/lib/dates/iso-date";
@@ -40,8 +41,30 @@ function NextPayment({ date, today }: { date: ISODate | null; today: ISODate }) 
   );
 }
 
-/** Read-only in Phase 1. Desktop: table. Mobile: stacked cards (no sideways scrolling). */
-export function SubscriptionList({ rows, today }: { rows: readonly SubscriptionWithNextPayment[]; today: ISODate }) {
+function EditButton({ subscription, onEdit }: { subscription: Subscription; onEdit: (s: Subscription) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onEdit(subscription)}
+      aria-label={`Edit ${subscription.name}`}
+      className={`${ghostButton} px-2 py-1.5`}
+    >
+      <Pencil className="size-4" aria-hidden="true" />
+      <span className="md:sr-only">Edit</span>
+    </button>
+  );
+}
+
+/** Desktop: table. Mobile: stacked cards (no sideways scrolling). */
+export function SubscriptionList({
+  rows,
+  today,
+  onEdit,
+}: {
+  rows: readonly SubscriptionWithNextPayment[];
+  today: ISODate;
+  onEdit: (subscription: Subscription) => void;
+}) {
   return (
     <Card aria-labelledby="subscriptions-title">
       <CardHeader
@@ -54,7 +77,7 @@ export function SubscriptionList({ rows, today }: { rows: readonly SubscriptionW
         <EmptyState
           icon={ListPlus}
           title="No subscriptions yet"
-          description="Once you add a subscription or recurring bill, it will show up here with its next payment date."
+          description="Use “Add subscription” to track your first recurring payment. It will show up here with its next payment date."
         />
       ) : (
         <>
@@ -68,7 +91,10 @@ export function SubscriptionList({ rows, today }: { rows: readonly SubscriptionW
                   <th scope="col" className="px-3 py-2.5 font-medium">Amount</th>
                   <th scope="col" className="px-3 py-2.5 text-right font-medium">Est. per month</th>
                   <th scope="col" className="px-3 py-2.5 font-medium">Next payment</th>
-                  <th scope="col" className="px-5 py-2.5 font-medium">Status</th>
+                  <th scope="col" className="px-3 py-2.5 font-medium">Status</th>
+                  <th scope="col" className="px-5 py-2.5 text-right font-medium">
+                    <span className="sr-only">Actions</span>
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -93,8 +119,11 @@ export function SubscriptionList({ rows, today }: { rows: readonly SubscriptionW
                     <td className="px-3 py-3">
                       <NextPayment date={nextPaymentDate} today={today} />
                     </td>
-                    <td className="px-5 py-3">
+                    <td className="px-3 py-3">
                       <StatusBadge status={s.status} />
+                    </td>
+                    <td className="px-5 py-3 text-right">
+                      <EditButton subscription={s} onEdit={onEdit} />
                     </td>
                   </tr>
                 ))}
@@ -127,6 +156,9 @@ export function SubscriptionList({ rows, today }: { rows: readonly SubscriptionW
                     </dd>
                   </div>
                 </dl>
+                <div className="mt-3 flex justify-end">
+                  <EditButton subscription={s} onEdit={onEdit} />
+                </div>
               </li>
             ))}
           </ul>
